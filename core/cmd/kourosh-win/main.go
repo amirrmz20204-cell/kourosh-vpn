@@ -1,8 +1,5 @@
 //go:build windows || linux
 
-// kourosh-win is the Windows client for «کوروش بزرگ». It starts a small local
-// control panel (Persian, RTL) in the default browser and controls the xray
-// core + Windows system proxy.
 package main
 
 import (
@@ -25,6 +22,9 @@ var uiHTML []byte
 
 //go:embed logo.png
 var uiLogo []byte
+
+//go:embed emblem_ir.png
+var uiEmblem []byte
 
 type appState struct {
 	mu       sync.Mutex
@@ -80,7 +80,6 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 func main() {
 	st := &appState{}
 	st.load()
-	// If a previous run left the system proxy set, clear it at startup.
 	_ = kourosh.SetSystemProxy("")
 
 	mux := http.NewServeMux()
@@ -92,6 +91,11 @@ func main() {
 		w.Header().Set("Content-Type", "image/png")
 		w.Header().Set("Cache-Control", "max-age=86400")
 		_, _ = w.Write(uiLogo)
+	})
+	mux.HandleFunc("/emblem_ir.png", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "image/png")
+		w.Header().Set("Cache-Control", "max-age=86400")
+		_, _ = w.Write(uiEmblem)
 	})
 	mux.HandleFunc("/api/state", func(w http.ResponseWriter, r *http.Request) {
 		st.mu.Lock()
