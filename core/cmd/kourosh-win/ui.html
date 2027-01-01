@@ -1,1 +1,68 @@
-FULL_CONTENT_HERE
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کوروش بزرگ</title>
+<style>
+  :root { --green:#239f40; --red:#da0000; --dark:#0d1f14; --card:#132a1c; --gold:#e8c15a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif; background:linear-gradient(160deg,#08140d,#0f2a1a 55%,#1a0d0d); color:#f2f6f2; min-height:100vh; }
+  .flagbar { height:6px; background:linear-gradient(to left,var(--green) 0 33%,#fff 33% 66%,var(--red) 66% 100%); }
+  .wrap { max-width:860px; margin:0 auto; padding:24px 18px 60px; }
+  header { display:flex; align-items:center; gap:16px; margin-bottom:18px; }
+  header img { width:86px; height:86px; border-radius:50%; box-shadow:0 0 0 3px var(--gold),0 6px 24px rgba(0,0,0,.55); }
+  h1 { margin:0; font-size:30px; letter-spacing:.5px; }
+  header p { margin:4px 0 0; color:#b9cbbb; font-size:14px; }
+  .card { background:var(--card); border:1px solid #234a33; border-radius:18px; padding:18px; margin-bottom:16px; box-shadow:0 8px 30px rgba(0,0,0,.35); }
+  label { display:block; font-size:14px; color:#cfe3d2; margin:12px 0 6px; }
+  textarea, input, select { width:100%; background:#0b1a11; color:#eef5ef; border:1px solid #2d5a3e; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:14px; direction:ltr; }
+  textarea { min-height:96px; resize:vertical; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .row > div { flex:1 1 220px; }
+  .btn { border:0; border-radius:14px; padding:14px 20px; font-size:18px; font-weight:700; font-family:inherit; cursor:pointer; transition:.15s; }
+  .btn:disabled { opacity:.55; cursor:wait; }
+  .search { width:100%; background:linear-gradient(to left,var(--green),#1c8b54); color:#fff; font-size:22px; box-shadow:0 6px 20px rgba(35,159,64,.35); }
+  .connect { width:100%; background:linear-gradient(to left,var(--red),#b34700); color:#fff; font-size:22px; box-shadow:0 6px 20px rgba(218,0,0,.3); }
+  .disconnect { width:100%; background:#333c36; color:#eee; }
+  .best { border:1px solid var(--gold); }
+  .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; margin-inline-start:6px; }
+  .ok { background:#1f6b3a; } .bad { background:#7a1f1f; } .info { background:#2a4a6b; }
+  .status { display:flex; align-items:center; gap:10px; font-size:16px; margin-bottom:10px; }
+  .dot { width:12px; height:12px; border-radius:50%; background:#777; }
+  .dot.on { background:#39d353; box-shadow:0 0 10px #39d353; }
+  pre { direction:rtl; white-space:pre-wrap; word-break:break-word; margin:0; font-family:inherit; font-size:13px; color:#c7d8ca; max-height:230px; overflow:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:right; padding:7px 6px; border-bottom:1px solid #21402d; }
+  th { color:#9fc0a6; font-weight:600; }
+  .muted { color:#9ab09f; font-size:13px; }
+  footer { text-align:center; color:#8ba390; font-size:12px; margin-top:22px; }
+  .logo-inline { display:flex; justify-content:center; margin:10px 0 4px; }
+</style>
+</head>
+<body>
+<div class="flagbar"></div>
+<div class="wrap">
+  <header>
+    <img src="/logo.png" alt="شیر و خورشید">
+    <img src="/emblem_ir.png" alt="آرم جمهوری اسلامی ایران" style="width:60px;height:60px;border-radius:50%;">
+    <div>
+      <h1>کوروش بزرگ</h1>
+      <p>شیر و خورشید — بدون نیاز به کانفیگ، جستجو و اتصال خودکار</p>
+    </div>
+  </header>
+  <div class="card"><div class="status"><span id="dot" class="dot"></span><span id="statusText">وصل نیست</span></div>
+    <button id="connectBtn" class="btn connect">اتصال</button>
+    <div style="height:10px"></div>
+    <button id="disconnectBtn" class="btn disconnect" style="display:none">قطع اتصال</button>
+  </div>
+  <div class="card"><button id="searchBtn" class="btn search">جستجو</button></div>
+  <footer>نرم‌افزار آزاد و متن‌باز — مجوز GPL-3.0</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+async function refresh() { const r = await fetch('/api/state'); const d = await r.json(); }
+refresh();
+</script>
+</body>
+</html>
