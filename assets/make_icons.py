@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate every app icon/logo from assets/logo.png (needs Pillow).
 
-If assets/logo.png is missing, a simple Lion-and-Sun style emblem (sun with
-rays on a green disc with the Iranian flag colours) is drawn as a fallback.
+If assets/logo.png is missing, the official Lion and Sun emblem is downloaded
+from the project download page. If that fails, a simple emblem (sun with rays
+on a green disc with the Iranian flag colours) is drawn as a fallback.
 
 Outputs:
   android/res/drawable/logo.png
@@ -15,6 +16,23 @@ from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assets", "logo.png")
+LOGO_URL = "https://kourosh-vpn-download-6hrrho-preview.freebuff.site/logo.png"
+
+
+def fetch_logo():
+    try:
+        import urllib.request
+        os.makedirs(os.path.dirname(SRC), exist_ok=True)
+        req = urllib.request.Request(LOGO_URL, headers={"User-Agent": "kourosh-build/1.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            data = r.read()
+        if data[:8] == b"\x89PNG\r\n\x1a\n":
+            with open(SRC, "wb") as f:
+                f.write(data)
+            return True
+    except Exception as e:
+        print("logo download failed:", e)
+    return False
 
 
 def fallback_emblem(size=512):
@@ -24,10 +42,8 @@ def fallback_emblem(size=512):
     r = size * 0.46
     d.ellipse((c - r, c - r, c + r, c + r), fill=(15, 94, 48))
     d.ellipse((c - r, c - r, c + r, c + r), outline=(232, 193, 90), width=max(2, size // 60))
-    # flag colour arc at the bottom
     d.arc((c - r * 0.88, c - r * 0.88, c + r * 0.88, c + r * 0.88), 25, 155, fill=(218, 0, 0), width=max(3, size // 45))
     d.arc((c - r * 0.8, c - r * 0.8, c + r * 0.8, c + r * 0.8), 25, 155, fill=(255, 255, 255), width=max(3, size // 60))
-    # sun rays
     for i in range(24):
         a = 2 * math.pi * i / 24
         x1, y1 = c + math.cos(a) * r * 0.42, c - r * 0.05 + math.sin(a) * r * 0.42
@@ -48,6 +64,8 @@ def circle(im, size):
 
 
 def main():
+    if not os.path.exists(SRC):
+        fetch_logo()
     if os.path.exists(SRC):
         src = Image.open(SRC).convert("RGBA")
     else:
