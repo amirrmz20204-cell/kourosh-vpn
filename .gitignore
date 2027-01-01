@@ -1,0 +1,29 @@
+# Build outputs
+dist/
+*.apk
+*.aab
+*.exe
+*.so
+*.dll
+*.h
+
+# Keys and secrets — never commit
+*.jks
+*.keystore
+*.pem
+*.p12
+ks.pass
+*.pass
+.env
+
+# Go / editors
+core/ksearch
+/vendor/
+.idea/
+.vscode/
+*.swp
+
+# Generated icons (run: python3 assets/make_icons.py)
+android/res/drawable/logo.png
+android/res/mipmap-*/ic_launcher.png
+core/cmd/kourosh-win/logo.png
