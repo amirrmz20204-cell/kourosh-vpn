@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کوروش بزرگ</title>
+<style>
+  :root { --green:#239f40; --red:#da0000; --card:#132a1c; --gold:#e8c15a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif; background:linear-gradient(160deg,#08140d,#0f2a1a 55%,#1a0d0d); color:#f2f6f2; min-height:100vh; }
+  .flagbar { height:6px; background:linear-gradient(to left,var(--green) 0 33%,#fff 33% 66%,var(--red) 66% 100%); }
+  .wrap { max-width:860px; margin:0 auto; padding:24px 18px 60px; }
+  header { display:flex; align-items:center; gap:16px; margin-bottom:18px; }
+  header img { width:86px; height:86px; border-radius:50%; box-shadow:0 0 0 3px var(--gold),0 6px 24px rgba(0,0,0,.55); }
+  h1 { margin:0; font-size:30px; }
+  header p { margin:4px 0 0; color:#b9cbbb; font-size:14px; }
+  .card { background:var(--card); border:1px solid #234a33; border-radius:18px; padding:18px; margin-bottom:16px; box-shadow:0 8px 30px rgba(0,0,0,.35); }
+  label { display:block; font-size:14px; color:#cfe3d2; margin:12px 0 6px; }
+  textarea, input, select { width:100%; background:#0b1a11; color:#eef5ef; border:1px solid #2d5a3e; border-radius:12px; padding:10px 12px; font-family:inherit; font-size:14px; direction:ltr; }
+  textarea { min-height:96px; resize:vertical; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .row > div { flex:1 1 220px; }
+  .btn { border:0; border-radius:14px; padding:14px 20px; font-weight:700; font-family:inherit; cursor:pointer; }
+  .btn:disabled { opacity:.55; cursor:wait; }
+  .search { width:100%; background:linear-gradient(to left,var(--green),#1c8b54); color:#fff; font-size:22px; }
+  .connect { width:100%; background:linear-gradient(to left,var(--red),#b34700); color:#fff; font-size:22px; }
+  .disconnect { width:100%; background:#333c36; color:#eee; }
+  .best { border:1px solid var(--gold); }
+  .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; margin-inline-start:6px; }
+  .ok { background:#1f6b3a; } .bad { background:#7a1f1f; }
+  .status { display:flex; align-items:center; gap:10px; font-size:16px; margin-bottom:10px; }
+  .dot { width:12px; height:12px; border-radius:50%; background:#777; }
+  .dot.on { background:#39d353; box-shadow:0 0 10px #39d353; }
+  pre { white-space:pre-wrap; word-break:break-word; margin:0; font-family:inherit; font-size:13px; color:#c7d8ca; max-height:230px; overflow:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:right; padding:7px 6px; border-bottom:1px solid #21402d; }
+  th { color:#9fc0a6; }
+  .muted { color:#9ab09f; font-size:13px; }
+  footer { text-align:center; color:#8ba390; font-size:12px; margin-top:22px; }
+</style>
+</head>
+<body>
+<div class="flagbar"></div>
+<div class="wrap">
+  <header>
+    <img src="/logo.png" alt="شیر و خورشید">
+    <div><h1>کوروش بزرگ</h1><p>شیر و خورشید — عبور از شبکه ملی اطلاعات</p></div>
+  </header>
+  <div class="card">
+    <div class="status"><span id="dot" class="dot"></span><span id="statusText">وصل نیست</span></div>
+    <button id="connectBtn" class="btn connect">اتصال</button>
+    <div style="height:10px"></div>
+    <button id="disconnectBtn" class="btn disconnect" style="display:none">قطع اتصال</button>
+  </div>
+  <div class="card">
+    <button id="searchBtn" class="btn search">جستجو</button>
+    <p class="muted">همهٔ روش‌ها، DNS روی پورت ۵۳، زنجیرهٔ پروتکل‌ها و کشور خروج را خودکار بررسی می‌کند و بهترین ترکیب را برای اتصال آماده می‌کند.</p>
+  </div>
+  <div class="card best" id="bestCard" style="display:none">
+    <h3 style="margin:0 0 8px">بهترین روش انتخاب‌شده</h3>
+    <div id="bestInfo"></div><div style="height:8px"></div><pre id="bestChain"></pre>
+  </div>
+  <div class="card" id="dnsCard" style="display:none">
+    <h3 style="margin:0 0 8px">نتیجهٔ اسکن DNS روی پورت ۵۳</h3><div id="dnsTable"></div>
+  </div>
+  <div class="card" id="candCard" style="display:none">
+    <h3 style="margin:0 0 8px">روش‌های آزمایش‌شده</h3>
+    <table><thead><tr><th>روش</th><th>نوع</th><th>سرور</th><th>پینگ</th><th>آزمون واقعی</th><th>خروج</th></tr></thead><tbody id="candBody"></tbody></table>
+  </div>
+  <div class="card">
+    <label for="links">لینک‌های اتصال (هر خط یک لینک: vless / vmess / trojan / ss / socks / http)</label>
+    <textarea id="links" placeholder="vless://...&#10;trojan://...&#10;ss://..."></textarea>
+    <div class="row">
+      <div><label for="external">پروکسی بیرونی اختیاری (برای زنجیره‌سازی و روش کوروش-۵۳)</label><input id="external" placeholder="socks5://user:pass@host:port"></div>
+      <div><label for="country">کشور خروج</label><select id="country"><option value="">خودکار</option><option value="DE">آلمان</option><option value="NL">هلند</option><option value="FR">فرانسه</option><option value="US">آمریکا</option><option value="GB">انگلیس</option><option value="TR">ترکیه</option><option value="FI">فنلاند</option><option value="SE">سوئد</option><option value="AE">امارات</option></select></div>
+    </div>
+    <div class="row"><div><label for="real">آزمون واقعی اتصال از طریق تونل</label><select id="real"><option value="1">بله (توصیه‌شده)</option><option value="0">نه، فقط پینگ</option></select></div></div>
+  </div>
+  <div class="card"><h3 style="margin:0 0 8px">گزارش جستجو</h3><pre id="logs">هنوز جستجویی انجام نشده است.</pre></div>
+  <footer>نرم‌افزار آزاد و متن‌باز — مجوز GPL-3.0 — بر پایهٔ هستهٔ Xray و کد باز شیر و خورشید</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+async function refresh() {
+  const r = await fetch('/api/state'); const d = await r.json();
+  if (!document.activeElement || !['links','external'].includes(document.activeElement.id)) {
+    $('links').value = (d.links || []).join('\n'); $('external').value = d.external_proxy || ''; $('country').value = d.country || '';
+  }
+  renderStatus(d.status || {});
+  if (d.last) renderResult(d.last);
+}
+function renderStatus(s) {
+  const on = !!s.running;
+  $('dot').className = 'dot' + (on ? ' on' : '');
+  $('statusText').textContent = on ? 'متصل' + (s.name ? ' — ' + s.name : '') + (s.exit_ip ? ' — خروج: ' + s.exit_ip : '') + ' — پروکسی سامانه فعال است' : 'وصل نیست';
+  $('connectBtn').style.display = on ? 'none' : 'block';
+  $('disconnectBtn').style.display = on ? 'block' : 'none';
+}
+function badge(ok, yes, no) { return '<span class="pill ' + (ok ? 'ok' : 'bad') + '">' + (ok ? yes : no) + '</span>'; }
+function renderResult(res) {
+  if (res.best) {
+    const b = res.best;
+    $('bestCard').style.display = 'block';
+    $('bestInfo').innerHTML = '<b>' + esc(b.name) + '</b> ' + badge(b.verified, 'آزمون واقعی موفق', b.reachable ? 'فقط پینگ' : 'غیرقابل دسترس') +
+      '<div class="muted" style="margin-top:6px">پروتکل: ' + esc(b.protocol) + ' — سرور: ' + esc(b.server || '-') + ':' + (b.port || '') + ' — پینگ: ' + (b.tcp_ms || '-') + ' میلی‌ثانیه' +
+      (b.resolved_ip ? ' — IP (از DNS-53): ' + esc(b.resolved_ip) + (b.dns_resolver ? ' از ' + esc(b.dns_resolver) : '') : '') +
+      (b.exit_ip ? ' — IP خروج: ' + esc(b.exit_ip) : '') + (b.exit_country ? ' — کشور خروج: ' + esc(b.exit_country) : '') + '</div>';
+    $('bestChain').textContent = (b.chain || []).join('\n');
+  }
+  if (res.dns && res.dns.length) {
+    $('dnsCard').style.display = 'block';
+    let rows = '';
+    res.dns.slice(0, 12).forEach(d => {
+      rows += '<tr><td dir="ltr">' + esc(d.server) + '</td><td>' + badge(d.ok, 'پاسخ داد', 'بی‌پاسخ') + '</td><td>' + (d.ok ? d.rtt_ms + ' ms' : '-') + '</td><td>' + (d.tcp53_ok ? d.tcp53_ms + ' ms' : '-') + '</td><td dir="ltr">' + esc((d.ips || []).join(', ')) + '</td></tr>';
+    });
+    $('dnsTable').innerHTML = '<table><thead><tr><th>ریزالور</th><th>وضعیت</th><th>UDP/53</th><th>TCP/53</th><th>IP</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  if (res.candidates && res.candidates.length) {
+    $('candCard').style.display = 'block';
+    let rows = '';
+    res.candidates.forEach(c => {
+      rows += '<tr><td>' + esc(c.name) + '</td><td>' + esc(kindFa(c.kind)) + '</td><td dir="ltr">' + esc(c.server || '-') + '</td><td>' + (c.reachable ? c.tcp_ms + ' ms' : '—') + '</td><td>' + (c.verified ? 'موفق (' + c.real_ms + ' ms)' : '—') + '</td><td>' + esc(c.exit_country || c.country || '—') + '</td></tr>';
+    });
+    $('candBody').innerHTML = rows;
+  }
+  if (res.logs) $('logs').textContent = res.logs.join('\n');
+}
+function kindFa(k) { return {direct: 'مستقیم', external: 'پروکسی بیرونی', chain: 'زنجیره‌ای', kourosh53: 'کوروش-۵۳'}[k] || k; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+$('searchBtn').onclick = async () => {
+  $('searchBtn').disabled = true; $('searchBtn').textContent = 'در حال جستجو ...';
+  $('logs').textContent = 'در حال اسکن DNS روی پورت ۵۳ و آزمایش روش‌ها ...';
+  try {
+    const body = { links: $('links').value.split('\n').map(s => s.trim()).filter(Boolean), external_proxy: $('external').value.trim(), country: $('country').value, real_test: $('real').value === '1', timeout_ms: 1400 };
+    const r = await fetch('/api/search', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    const res = await r.json();
+    renderResult(res);
+    if (!res.best) $('logs').textContent = (res.logs || []).join('\n') + '\nهیچ روشی پیدا نشد. لینک‌ها را بررسی کنید.';
+  } catch (e) { $('logs').textContent = 'خطا: ' + e; }
+  $('searchBtn').disabled = false; $('searchBtn').textContent = 'جستجو';
+};
+$('connectBtn').onclick = async () => {
+  $('connectBtn').disabled = true;
+  try {
+    const r = await fetch('/api/connect', {method:'POST'}); const d = await r.json();
+    if (!d.ok) $('logs').textContent = (($('logs').textContent) + '\n' + (d.error || 'خطا در اتصال')).trim();
+    renderStatus(d.status || {});
+  } finally { $('connectBtn').disabled = false; }
+};
+$('disconnectBtn').onclick = async () => { const r = await fetch('/api/disconnect', {method:'POST'}); const d = await r.json(); renderStatus(d.status || {}); };
+refresh();
+setInterval(async () => { try { const r = await fetch('/api/state'); const d = await r.json(); renderStatus(d.status || {}); } catch(e) {} }, 3000);
+</script>
+</body>
+</html>
