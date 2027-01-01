@@ -26,7 +26,7 @@ KEY_ALIAS="${KEY_ALIAS:-kourosh}"
 TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64"
 export PATH="$JAVA_HOME/bin:$PATH"
 
-python3 "$ROOT/assets/make_icons.py" >/dev/null 2>&1 || echo "icon generation skipped (install Pillow)"
+if [ -f "$ROOT/assets/make_icons.py" ]; then python3 "$ROOT/assets/make_icons.py" >/dev/null 2>&1 || echo "icon generation skipped (install Pillow)"; fi
 
 rm -rf "$BUILD"
 mkdir -p "$OUT" "$BUILD/classes" "$BUILD/gen" "$BUILD/apk/lib/arm64-v8a" "$BUILD/apk/lib/armeabi-v7a"
@@ -57,7 +57,7 @@ echo "== 3/6 aapt2 link =="
   --manifest "$ROOT/android/AndroidManifest.xml" \
   --java "$BUILD/gen" \
   --min-sdk-version 24 --target-sdk-version 28 \
-  --version-code 1 --version-name 1.0.0 \
+  --version-code 2 --version-name 2.0.0 \
   "$BUILD/res.zip"
 
 echo "== 4/6 javac + d8 =="
@@ -79,6 +79,6 @@ KS_PASS="${KS_PASS:?set KS_PASS for the signing key}"
 export KS_PASS
 "$BT/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" \
   --ks-pass env:KS_PASS --key-pass env:KS_PASS \
-  --out "$OUT/KouroshVpn-1.0.0-android.apk" "$BUILD/aligned.apk"
-"$BT/apksigner" verify --verbose "$OUT/KouroshVpn-1.0.0-android.apk" | head -6
-echo "APK: $OUT/KouroshVpn-1.0.0-android.apk"
+  --out "$OUT/KouroshVpn-2.0.0-android.apk" "$BUILD/aligned.apk"
+"$BT/apksigner" verify --verbose "$OUT/KouroshVpn-2.0.0-android.apk" | head -6
+echo "APK: $OUT/KouroshVpn-2.0.0-android.apk"
